@@ -4,9 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>へっちゃら どんなもんだい！</title>
-    <meta property="og:title" content="へっちゃら どんなもんだい！">
-    <meta property="og:description" content="【１年算数】文章問題の解き方が身に付く練習アプリです。">
-    <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
@@ -1976,6 +1973,7 @@
             text: `りんごが ${a}こ あります。子どもに 1こずつ くばると、${b}にんぶん たりません。子どもは なんにん いますか。`,
             op: '+', a, b, answer: a + b, unit: 'にん', unitOptions: ['にん', 'まい', 'だい'],
             anim: 'add', emojiA: '🍎', emojiB: '🧒',
+            wrongExpr: `${a} ＋ 1 ＋ ${b}`,
             hintStep1: `りんごが ${a}こ あるから、${a}にんは もらえるよ。`,
             hintStep2: `あと ${b}にんぶん たりないから、あわせて なんにんかな？`
           });
@@ -2433,23 +2431,18 @@
         return;
       }
 
-      if (q.anim === 'compare_less') {
-        const wrap = document.createElement('div');
-        wrap.className = 'h-row-left';
-        const l1 = document.createElement('div');
-        l1.className = 'h-line';
-        for (let i = 0; i < q.a; i++) l1.appendChild(makeItem(q.emojiA, 'anim-pop', i * 0.05));
-        wrap.appendChild(l1);
-        canvas.appendChild(wrap);
+      if (q.anim === 'order_front') {
+        const row = document.createElement('div');
+        row.className = 'h-row-center';
+        const front = document.createElement('div');
+        front.className = 'h-group-amber anim-pop';
+        for (let i = 0; i < q.a; i++) front.appendChild(makeItem(q.emojiA, 'anim-pop', i * 0.05));
+        row.appendChild(front);
+        canvas.appendChild(row);
         fitHintOneLine();
         after3s(() => {
-          const l2 = document.createElement('div');
-          l2.className = 'h-line';
-          for (let i = 0; i < q.a; i++) {
-            const out = i >= q.a - q.b;
-            l2.appendChild(makeItem(q.emojiA, out ? 'anim-fly-out' : 'anim-pop', out ? 0.35 + (i - (q.a - q.b)) * 0.1 : 0));
-          }
-          wrap.appendChild(l2);
+          const aoi = makeItem('⭐', 'anim-slide-in anim-glow');
+          row.appendChild(aoi);
           fitHintOneLine();
         });
         return;
@@ -2551,9 +2544,11 @@
     function setupStep2(q) {
       const sym = q.op === '+' ? '＋' : '－';
       const rightStr = `${q.a} ${sym} ${q.b}`;
-      const wrongStr = q.a === q.b
-        ? `${q.a} ${sym} ${q.b + 1}`
-        : `${q.b} ${sym} ${q.a}`;
+      const wrongStr = q.wrongExpr
+        ? q.wrongExpr
+        : (q.a === q.b
+          ? `${q.a} ${sym} ${q.b + 1}`
+          : `${q.b} ${sym} ${q.a}`);
       const list = Math.random() < 0.5
         ? [{ t: rightStr, ok: true }, { t: wrongStr, ok: false }]
         : [{ t: wrongStr, ok: false }, { t: rightStr, ok: true }];
